@@ -1,0 +1,20 @@
+{
+  "_comment": "Copy this file to config.json (next to the executable, or to %LOCALAPPDATA%/SmartGallery/config.json) and edit the paths. Keys map 1:1 to the environment variables documented at the top of smartgallery.py. Only base_output_path is strictly required. Use forward slashes even on Windows.",
+
+  "base_output_path": "C:/ComfyUI/output",
+  "base_input_path": "C:/ComfyUI/input",
+
+  "base_smartgallery_path": "C:/ComfyUI/output",
+  "ffprobe_manual_path": "C:/ffmpeg/bin/ffprobe.exe",
+
+  "server_port": 8189,
+  "thumbnail_width": 300,
+  "page_size": 100,
+  "batch_size": 500,
+  "stream_threshold_mb": 20,
+  "webp_animated_fps": 16.0,
+
+  "max_parallel_workers": "",
+  "enable_ai_search": false,
+  "generate_waveforms": false
+}

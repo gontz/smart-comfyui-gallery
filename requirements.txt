@@ -11,3 +11,14 @@ itsdangerous
 blinker
 cryptography
 waitress
+
+# --- Optional: standalone desktop app (main.py) ---
+# Required only when running the PyWebView desktop wrapper or building a
+# standalone executable. The web app (smartgallery.py) does not need these.
+pywebview   # native desktop window for main.py
+appdirs     # locate per-user config.json (falls back to LOCALAPPDATA/CWD if absent)
+
+# --- Optional: building a standalone executable ---
+# Install one of these only when you actually want to build a binary.
+# pyinstaller
+# nuitka

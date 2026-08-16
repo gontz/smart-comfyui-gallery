@@ -29,6 +29,7 @@ from werkzeug.utils import secure_filename
 import concurrent.futures
 from tqdm import tqdm
 import threading
+import multiprocessing
 import uuid
 import socket
 # Try to import tkinter for GUI dialogs, but make it optional for Docker/headless environments
@@ -10694,7 +10695,35 @@ def api_cluster_info(hash_type, hash_val):
     except Exception as e:
         return jsonify({'status': 'error', 'message': str(e)}), 500
 
+def run_server(host='0.0.0.0', port=None, threads=8):
+    """Initialize the gallery and start the WSGI server.
+
+    Importable entry point used by the desktop wrapper (main.py). It performs
+    the essential startup (DB init + serve) without the interactive CLI
+    preamble. It BLOCKS until the server stops, so a caller that needs a
+    responsive UI (e.g. the PyWebView desktop shell) should run it in a
+    background thread.
+    """
+    global SERVER_PORT
+    if port is not None:
+        SERVER_PORT = int(port)
+    initialize_gallery()
+    if WAITRESS_AVAILABLE:
+        serve(app, host=host, port=SERVER_PORT, threads=threads,
+              connection_limit=150, channel_timeout=120, asyncore_use_poll=True,
+              max_request_body_size=2147483648, _quiet=True)
+    else:
+        app.run(host=host, port=SERVER_PORT, debug=False)
+
+
 if __name__ == '__main__':
+
+    # --- FROZEN BUILD SAFETY (PyInstaller/Nuitka) ---
+    # SmartGallery uses a ProcessPoolExecutor for thumbnail/metadata work.
+    # In a frozen one-file build, worker processes re-run the entry module;
+    # freeze_support() makes them return immediately instead of re-launching
+    # the whole app (which otherwise causes runaway process spawning).
+    multiprocessing.freeze_support()
 
     # --- OS SIGNAL HANDLER FOR TMUX/LINUX/MAC PORT RELEASE ---
     import signal
